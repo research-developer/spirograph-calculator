@@ -1,10 +1,24 @@
-import {pose, TAU} from '../geometry';
-import {holes, inks, type Setup} from '../model';
+import { pose, TAU } from "../geometry";
+import { holes, inks, type Setup } from "../model";
 
-export interface View {width: number; height: number; x: number; y: number; radius: number; dpr: number}
+export interface View {
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+  radius: number;
+  dpr: number;
+}
 export function viewport(width: number, height: number, dpr: number): View {
-  const padding = Math.min(39, Math.max(20, Math.min(width, height) * .065));
-  return {width, height, x: width / 2, y: height / 2, radius: Math.max(1, Math.min(width, height) / 2 - padding), dpr};
+  const padding = Math.min(39, Math.max(34, Math.min(width, height) * 0.065));
+  return {
+    width,
+    height,
+    x: width / 2,
+    y: height / 2,
+    radius: Math.max(1, Math.min(width, height) / 2 - padding),
+    dpr,
+  };
 }
 export function resize(canvas: HTMLCanvasElement, v: View) {
   canvas.width = Math.max(1, Math.round(v.width * v.dpr));
@@ -16,77 +30,151 @@ export function clear(context: CanvasRenderingContext2D) {
 }
 function plottingSpace(c: CanvasRenderingContext2D, v: View) {
   c.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
-  c.translate(v.x, v.y); c.scale(v.radius, v.radius); c.rotate(-Math.PI / 4);
+  c.translate(v.x, v.y);
+  c.scale(v.radius, v.radius);
+  c.rotate(-Math.PI / 4);
 }
-function teeth(c: CanvasRenderingContext2D, teeth: number, radius: number, depth: number, phase = 0) {
+function teeth(
+  c: CanvasRenderingContext2D,
+  teeth: number,
+  radius: number,
+  depth: number,
+  phase = 0,
+) {
   c.beginPath();
   for (let i = 0; i < teeth; i++) {
-    for (const [shift, offset] of [[-.5,-1],[-.29,-1],[-.17,1],[.17,1],[.29,-1]]) {
-      const angle = (i + shift) * TAU / teeth + phase;
+    for (const [shift, offset] of [
+      [-0.5, -1],
+      [-0.29, -1],
+      [-0.17, 1],
+      [0.17, 1],
+      [0.29, -1],
+    ]) {
+      const angle = ((i + shift) * TAU) / teeth + phase;
       const length = radius + offset * depth;
-      const x = length * Math.cos(angle), y = length * Math.sin(angle);
-      if (i === 0 && shift === -.5) c.moveTo(x,y); else c.lineTo(x,y);
+      const x = length * Math.cos(angle),
+        y = length * Math.sin(angle);
+      if (i === 0 && shift === -0.5) c.moveTo(x, y);
+      else c.lineTo(x, y);
     }
   }
   c.closePath();
 }
-export function plate(c: CanvasRenderingContext2D, v: View, s: Setup, light: boolean) {
+export function plate(
+  c: CanvasRenderingContext2D,
+  v: View,
+  s: Setup,
+  light: boolean,
+) {
   clear(c);
   c.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
-  c.strokeStyle = light ? '#dce2ee' : '#202b40'; c.lineWidth = .7;
+  c.strokeStyle = light ? "#dce2ee" : "#202b40";
+  c.lineWidth = 0.7;
   c.beginPath();
   const grid = Math.max(22, Math.min(v.width, v.height) / 25);
-  for (let x=v.x % grid; x < v.width; x+=grid) {c.moveTo(x,0);c.lineTo(x,v.height);}
-  for (let y=v.y % grid; y < v.height; y+=grid) {c.moveTo(0,y);c.lineTo(v.width,y);}
+  for (let x = v.x % grid; x < v.width; x += grid) {
+    c.moveTo(x, 0);
+    c.lineTo(x, v.height);
+  }
+  for (let y = v.y % grid; y < v.height; y += grid) {
+    c.moveTo(0, y);
+    c.lineTo(v.width, y);
+  }
   c.stroke();
   plottingSpace(c, v);
-  const depth = Math.min(.027, .92 / s.plate);
+  const depth = Math.min(0.027, 0.92 / s.plate);
   // At high counts use every other tick. An odd plate still has its true final tooth.
   teeth(c, s.plate, 1, depth);
-  c.moveTo(1 + depth + 2.5 / v.radius,0);
-  c.arc(0,0,1 + depth + 2.5 / v.radius,0,TAU,true);
-  c.fillStyle = light ? '#72839d' : '#92a5be'; c.fill('evenodd');
+  c.moveTo(1 + depth + 2.5 / v.radius, 0);
+  c.arc(0, 0, 1 + depth + 2.5 / v.radius, 0, TAU, true);
+  c.fillStyle = light ? "#72839d" : "#92a5be";
+  c.fill("evenodd");
   c.beginPath();
-  for (let i=0;i<s.plate;i+=s.plate > 150 ? 2 : 1) {
-    const a = TAU*i/s.plate, inner=1+depth+4.5/v.radius, outer=inner+(i%4===0?4:2)/v.radius;
-    c.moveTo(inner*Math.cos(a),inner*Math.sin(a)); c.lineTo(outer*Math.cos(a),outer*Math.sin(a));
+  for (let i = 0; i < s.plate; i += s.plate > 150 ? 2 : 1) {
+    const a = (TAU * i) / s.plate,
+      inner = 1 + depth + 4.5 / v.radius,
+      outer = inner + (i % 4 === 0 ? 4 : 2) / v.radius;
+    c.moveTo(inner * Math.cos(a), inner * Math.sin(a));
+    c.lineTo(outer * Math.cos(a), outer * Math.sin(a));
   }
-  c.lineWidth=.9/v.radius; c.strokeStyle=light?'#8494aa':'#52637d'; c.stroke();
+  c.lineWidth = 0.9 / v.radius;
+  c.strokeStyle = light ? "#8494aa" : "#52637d";
+  c.stroke();
 }
-function section(c:CanvasRenderingContext2D,s:Setup,period:number,data:Float64Array,from:number,to:number) {
+function section(
+  c: CanvasRenderingContext2D,
+  s: Setup,
+  period: number,
+  data: Float64Array,
+  from: number,
+  to: number,
+) {
   if (from >= to) return;
-  const n = data.length / 2 - 1, start = pose(s,from), end = pose(s,to);
-  c.beginPath(); c.moveTo(start.x,start.y);
-  const last = Math.ceil(to * n / period);
-  for (let j=Math.floor(from*n/period)+1; j<last; j++) c.lineTo(data[2*j],data[2*j+1]);
-  c.lineTo(end.x,end.y); c.stroke();
+  const n = data.length / 2 - 1,
+    start = pose(s, from),
+    end = pose(s, to);
+  c.beginPath();
+  c.moveTo(start.x, start.y);
+  const last = Math.ceil((to * n) / period);
+  for (let j = Math.floor((from * n) / period) + 1; j < last; j++)
+    c.lineTo(data[2 * j], data[2 * j + 1]);
+  c.lineTo(end.x, end.y);
+  c.stroke();
 }
-export function trace(c:CanvasRenderingContext2D,v:View,s:Setup,period:number,data:Float64Array,lo:number,hi:number,light:boolean) {
+export function trace(
+  c: CanvasRenderingContext2D,
+  v: View,
+  s: Setup,
+  period: number,
+  data: Float64Array,
+  lo: number,
+  hi: number,
+  light: boolean,
+) {
   if (hi <= lo) return;
-  plottingSpace(c,v);
-  c.lineWidth = Math.max(1.7, Math.min(2.8,v.radius * .0064)) / v.radius;
-  c.lineCap = c.lineJoin = 'round'; c.strokeStyle = inks[s.ink][light?2:1];
-  if (hi-lo >= period) {section(c,s,period,data,0,period);return;}
-  const start = ((lo % period)+period)%period, end=start+hi-lo;
-  section(c,s,period,data,start,Math.min(end,period));
-  if (end>period) section(c,s,period,data,0,end-period);
-}
-export function gear(c:CanvasRenderingContext2D,v:View,s:Setup,k:number,light:boolean) {
-  plottingSpace(c,v);
-  const p = pose(s,k), radius = s.gear/s.plate, depth=Math.min(.027,.92/s.plate);
-  c.translate(p.cx,p.cy); c.rotate(p.turn);
-  teeth(c,s.gear,radius,depth);
-  c.fillStyle=light?'rgba(116,143,190,.23)':'rgba(133,158,193,.28)';
-  c.strokeStyle=light?'#617998':'#93a7c2'; c.lineWidth=1.6/v.radius;
-  c.fill(); c.stroke();
-  const dot=Math.min(radius*.037,4.7/v.radius);
-  function disc(x:number,y:number,r:number,fill:string) {
-    c.beginPath(); c.arc(x,y,r,0,TAU); c.fillStyle=fill; c.fill();
+  plottingSpace(c, v);
+  c.lineWidth = Math.max(1.7, Math.min(2.8, v.radius * 0.0064)) / v.radius;
+  c.lineCap = c.lineJoin = "round";
+  c.strokeStyle = inks[s.ink][light ? 2 : 1];
+  if (hi - lo >= period) {
+    section(c, s, period, data, 0, period);
+    return;
   }
-  disc(0,0,dot*1.55,light?'#728aa9':'#8098b9');
+  const start = ((lo % period) + period) % period,
+    end = start + hi - lo;
+  section(c, s, period, data, start, Math.min(end, period));
+  if (end > period) section(c, s, period, data, 0, end - period);
+}
+export function gear(
+  c: CanvasRenderingContext2D,
+  v: View,
+  s: Setup,
+  k: number,
+  light: boolean,
+) {
+  plottingSpace(c, v);
+  const p = pose(s, k),
+    radius = s.gear / s.plate,
+    depth = Math.min(0.027, 0.92 / s.plate);
+  c.translate(p.cx, p.cy);
+  c.rotate(p.turn);
+  teeth(c, s.gear, radius, depth);
+  c.fillStyle = light ? "rgba(116,143,190,.23)" : "rgba(133,158,193,.28)";
+  c.strokeStyle = light ? "#617998" : "#93a7c2";
+  c.lineWidth = 1.6 / v.radius;
+  c.fill();
+  c.stroke();
+  const dot = Math.min(radius * 0.037, 4.7 / v.radius);
+  function disc(x: number, y: number, r: number, fill: string) {
+    c.beginPath();
+    c.arc(x, y, r, 0, TAU);
+    c.fillStyle = fill;
+    c.fill();
+  }
+  disc(0, 0, dot * 1.55, light ? "#728aa9" : "#8098b9");
   for (const h of holes) {
     if (h === s.hole) continue;
-    disc(radius*h/100,0,dot*.56, light?'#93a4be':'#7c91ac');
+    disc((radius * h) / 100, 0, dot * 0.56, light ? "#93a4be" : "#7c91ac");
   }
-  disc(radius*s.hole/100,0,dot*1.65,inks[s.ink][light?2:1]);
+  disc((radius * s.hole) / 100, 0, dot * 1.65, inks[s.ink][light ? 2 : 1]);
 }
