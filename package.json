@@ -1,0 +1,25 @@
+{
+  "name": "spirograph-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:sites": "node --test tests/sites-worker.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.2.0",
+    "@fontsource/ibm-plex-mono": "^5.2.0",
+    "@phosphor-icons/core": "^2.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "typescript": "~5.9.3",
+    "vite": "6.4.2",
+    "vitest": "3.2.6"
+  }
+}
