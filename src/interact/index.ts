@@ -1,0 +1,77 @@
+import {TAU} from '../geometry';
+import type {Speed} from '../model';
+
+export function dragController(canvas: HTMLCanvasElement, source: {
+  active: () => boolean; view: () => {x:number; y:number; radius:number}; plate: () => number;
+  tooth: () => number; step: (k:number) => void; begin: () => void; finish: () => void;
+}) {
+  let pointer: number | null=null, previous: number | null=null, target=0, frame=0;
+  const relative = (e:PointerEvent) => {
+    const box=canvas.getBoundingClientRect(), v=source.view();
+    const x=e.clientX-box.left-v.x,y=e.clientY-box.top-v.y;
+    return {angle:Math.atan2(y,x),distance:Math.hypot(x,y)};
+  };
+  function tick() {
+    frame=0;
+    const now=source.tooth(), next=Math.round(target);
+    if (now!==next) {
+      source.step(now+Math.sign(next-now));
+      frame=requestAnimationFrame(tick);
+    }
+  }
+  canvas.addEventListener('pointerdown', e=>{
+    if (pointer!==null || !source.active() || e.button!==0) return;
+    const p=relative(e);
+    if(p.distance>source.view().radius+32) return;
+    e.preventDefault(); canvas.focus({preventScroll:true}); canvas.setPointerCapture(e.pointerId);
+    pointer=e.pointerId; canvas.dataset.dragging='true'; source.begin();
+    target=source.tooth(); previous=p.distance<12?null:p.angle;
+  });
+  canvas.addEventListener('pointermove', e=>{
+    if (pointer!==e.pointerId) return;
+    const p=relative(e);
+    if (p.distance<12) {previous=null;target=source.tooth();return;}
+    if (previous!==null) {
+      let delta=p.angle-previous;
+      if(delta>Math.PI) delta-=TAU;
+      if(delta<=-Math.PI) delta+=TAU;
+      target+=delta*source.plate()/TAU;
+    }
+    previous=p.angle;
+    if(!frame) frame=requestAnimationFrame(tick);
+  });
+  function stop() {
+    if (pointer===null) return;
+    const id=pointer; pointer=null; previous=null; cancelAnimationFrame(frame); frame=0;
+    if(canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+    canvas.dataset.dragging='false'; source.finish();
+  }
+  for (const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event,e=>{
+    if ((e as PointerEvent).pointerId===pointer) stop();
+  });
+  canvas.addEventListener('keydown',e=>{
+    if (!['ArrowRight','ArrowUp','ArrowLeft','ArrowDown'].includes(e.key)) return;
+    e.preventDefault(); stop(); source.begin();
+    source.step(source.tooth()+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)); source.finish();
+  });
+  return stop;
+}
+export function animation(onStep: (tooth:number)=>void, onDone:()=>void) {
+  let id=0;
+  function stop() { cancelAnimationFrame(id); id=0; }
+  function play(start:number, total:number, speed:Speed) {
+    stop();
+    if(speed==='instant') {onStep(total);onDone();return;}
+    let last:number|null=null, fraction=0, k=start;
+    const rate=48*Number(speed);
+    function frame(time:number) {
+      if(last!==null) fraction+=Math.min(time-last,100)*rate/1000;
+      last=time;
+      const delta=Math.floor(fraction); fraction-=delta;
+      if(delta) {k=Math.min(total,k+delta);onStep(k);}
+      if(k>=total){stop();onDone();} else id=requestAnimationFrame(frame);
+    }
+    id=requestAnimationFrame(frame);
+  }
+  return {play,stop};
+}
