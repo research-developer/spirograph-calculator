@@ -18,6 +18,8 @@ Open **Tooth clock** beside the progress bar. The long hand tracks the contact t
 
 Select **Shared factor** above the canvas to see the prime factors of both tooth counts. The highlighted terms are the factors they share, including repeated primes.
 
+**Gear study** compares three neighboring gears on the current plate. Select a pattern to use its gear. Under **Practice**, predict lobes and trips for three example pairs, then try finding a pair that draws the target pattern.
+
 ## Geometry
 
 For plate R and gear r, let g = gcd(R,r). The mechanism closes after r/g trips, or lcm(R,r) teeth. The rotational order is R/g. The integer clock drives both the rolling gear and the pen. Floating-point arithmetic places the mechanism and the sampled ink on screen. A gear at 70% pen radius produces the curtate hypotrochoid dictated by these parameters.

@@ -23,3 +23,9 @@ test("a cleared drawing exports blank and extra revolutions export one full trac
   expect(drawingSvg(decode("#drag"))).not.toContain("<path");
   expect(drawingSvg(decode("#at9999"))).toBe(drawingSvg(decode("")));
 });
+
+test("a partial large-gear drag exports each crossed tooth", () => {
+  const svg = drawingSvg(decode("#plate300-gear299-drag-at75"));
+  const path = svg.match(/ d="([^"]+)"/)![1];
+  expect(path.match(/L/g)).toHaveLength(75);
+});

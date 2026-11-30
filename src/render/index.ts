@@ -152,7 +152,7 @@ export function trace(
   c.lineWidth = traceWidth(v.radius);
   c.lineCap = c.lineJoin = "round";
   c.strokeStyle = inks[s.ink][light ? 2 : 1];
-  strokeTrace(c, s, period, data, lo, hi);
+  strokeTrace(c, s, period, data, lo, hi, toothSteps);
 }
 export function strokeTrace(
   c: StrokeTarget,
@@ -161,6 +161,7 @@ export function strokeTrace(
   data: Float64Array,
   lo: number,
   hi: number,
+  toothSteps = false,
 ) {
   if (hi <= lo) return;
   if (hi - lo >= period) {

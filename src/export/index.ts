@@ -8,19 +8,19 @@ const view = viewport(exportSize, exportSize, 1);
 
 function renderLayers(
   drawing: Drawing,
-  render: (layer: Trace, period: number, points: Float64Array) => void,
+  render: (layer: Trace, period: number, points: Float64Array, toothSteps: boolean) => void,
 ) {
   const active = { ...drawing.settings, lo: drawing.lo, hi: drawing.hi };
   for (const layer of [...drawing.layers, active]) {
     if (layer.hi <= layer.lo) continue;
     const period = counts(layer.plate, layer.gear).total;
-    render(layer, period, sample(layer, period));
+    render(layer, period, sample(layer, period), layer === active && drawing.settings.mode === "drag");
   }
 }
 
 export function drawingSvg(drawing: Drawing) {
   const paths: string[] = [];
-  renderLayers(drawing, (layer, period, points) => {
+  renderLayers(drawing, (layer, period, points, toothSteps) => {
     const commands: string[] = [];
     const command = (op: string, x: number, y: number) =>
       commands.push(op + x.toFixed(7) + " " + y.toFixed(7));
@@ -32,7 +32,7 @@ export function drawingSvg(drawing: Drawing) {
         const color = inks[layer.ink][drawing.settings.light ? 2 : 1];
         paths.push(`<path stroke="${color}" d="${commands.join(" ")}"/>`);
       },
-    }, layer, period, points, layer.lo, layer.hi);
+    }, layer, period, points, layer.lo, layer.hi, toothSteps);
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${exportSize}" height="${exportSize}" viewBox="0 0 ${exportSize} ${exportSize}">
 <title>Spirograph drawing</title>
@@ -46,8 +46,8 @@ function drawingPng(drawing: Drawing): Promise<Blob> {
   canvas.width = canvas.height = exportSize;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D unavailable");
-  renderLayers(drawing, (layer, period, points) =>
-    trace(ctx, view, layer, period, points, layer.lo, layer.hi, drawing.settings.light),
+  renderLayers(drawing, (layer, period, points, toothSteps) =>
+    trace(ctx, view, layer, period, points, layer.lo, layer.hi, drawing.settings.light, toothSteps),
   );
   return new Promise((resolve, reject) => {
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG encoding failed")), "image/png");
