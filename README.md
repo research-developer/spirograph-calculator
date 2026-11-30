@@ -9,6 +9,7 @@ A browser-based geared drawing instrument. Choose an internal plate and moving g
 - Draw supports pause, resume, six speeds and Instant. Changing the geometry starts an empty active trace. New layer preserves the old geometry and advances the ink color. Clear removes all ink.
 - In Drag mode, start anywhere inside the ring or within 32 CSS pixels of its edge. Reverse to erase, or enable **Keep ink when reversing**. With the canvas focused, arrow keys move one tooth.
 - Select any measurement for its plain-language definition and calculation. Settings includes light mode and optional dozenal display. Share captures the current tooth, all layers, and settings in the URL fragment. A copied link reopens paused at the captured position.
+- **Settings → Export drawing** downloads SVG or 1,024 × 1,024 PNG. Both contain the current and archived ink on a transparent square, in the active theme’s colors.
 - There are no accounts, analytics, cookies or application API requests. The production page fetches its static assets from its own origin.
 
 ## Inspecting a drawing
@@ -16,6 +17,8 @@ A browser-based geared drawing instrument. Choose an internal plate and moving g
 Open **Tooth clock** beside the progress bar. The long hand tracks the contact tooth on the plate. The short hand tracks the tooth on the moving gear. Scrub through one closing cycle, move a tooth at a time, or choose **Next lobe tip** to advance to the next full gear turn. **Use this position** moves the drawing to the selected tooth. Closing the clock leaves the drawing where you opened it.
 
 Select **Shared factor** above the canvas to see the prime factors of both tooth counts. The highlighted terms are the factors they share, including repeated primes.
+
+**Gear study** compares three neighboring gears on the current plate. Select a pattern to use its gear. Under **Practice**, predict lobes and trips for three example pairs, then try finding a pair that draws the target pattern.
 
 ## Geometry
 

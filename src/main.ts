@@ -1,4 +1,5 @@
 import "./styles.css";
+import { downloadDrawing, exportSize } from "./export";
 import { el, mount, measurements } from "./ui";
 import { counts } from "./math";
 import { clockBody, factorView, inspectClock } from "./clock";
@@ -428,6 +429,35 @@ button("settings").onclick = () => {
     check.checked = drawing.settings[key];
     check.onchange = () => apply({ [key]: check.checked });
   }
+  const exportButton = document.createElement("button");
+  exportButton.className = "primary";
+  exportButton.textContent = "Export drawing";
+  el("dialog-body").append(exportButton);
+  exportButton.onclick = () => {
+    showDialog(
+      "Export drawing",
+      `<p>Download the ink from every layer on a transparent square. The gears and grid stay on the instrument.</p>
+       <button class="primary" id="export-svg">Download SVG</button>
+       <button class="primary" id="export-png">Download PNG · ${exportSize} × ${exportSize}</button>
+       <p class="hint" id="export-status" role="status"></p>`,
+    );
+    button("export-svg").focus();
+    for (const format of ["svg", "png"] as const) {
+      const action = button("export-" + format);
+      action.onclick = async () => {
+        const status = el("export-status");
+        action.disabled = true;
+        try {
+          await downloadDrawing(drawing, format);
+          status.textContent = format.toUpperCase() + " download started.";
+        } catch {
+          status.textContent = "The download could not be created. Try again.";
+        } finally {
+          action.disabled = false;
+        }
+      };
+    }
+  };
 };
 button("open-clock").onclick = () => {
   cancelDrag();
