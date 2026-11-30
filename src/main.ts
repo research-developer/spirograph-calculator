@@ -2,6 +2,7 @@ import "./styles.css";
 import { el, mount, measurements } from "./ui";
 import { counts } from "./math";
 import { clockBody, factorView, inspectClock } from "./clock";
+import { openGearStudy } from "./study";
 import {
   inks,
   gears,
@@ -397,6 +398,12 @@ button("draw").onclick = () => {
     renderControls();
     syncUrl();
   } else start();
+};
+button("gear-study").onclick = () => {
+  openGearStudy(drawing.settings, showDialog, (gear) => {
+    if (gear !== drawing.settings.gear) apply({ gear }, true);
+    dialog.close();
+  });
 };
 button("clear").onclick = () => {
   drawing.layers = [];
