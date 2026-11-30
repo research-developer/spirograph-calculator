@@ -68,7 +68,7 @@ export function mount() {
       <div class="actions"><button class="primary" id="draw">Draw</button><div class="secondary"><button id="layer">New layer</button><span></span><button id="clear">Clear</button></div></div>
     </aside>
     <section class="plot-area" aria-label="Drawing workspace"><div class="plot" id="plot"><canvas id="grid" aria-hidden="true"></canvas><canvas id="archive" aria-hidden="true"></canvas><canvas id="mechanism" tabindex="0" aria-label="Spirograph drawing. In drag mode, move around the plate. Arrow keys step one tooth.">A geared drawing canvas. Focus here and press the arrow keys to roll one tooth.</canvas></div></section>
-    <footer class="progress"><span id="progress-text"></span><progress id="progress" aria-label="Pattern progress"></progress></footer>
+    <footer class="progress"><span id="progress-text"></span><progress id="progress" aria-label="Pattern progress"></progress><button type="button" id="open-clock">Tooth clock</button></footer>
     </main>
     <dialog id="dialog" aria-labelledby="dialog-title"><header><h2 id="dialog-title"></h2><button id="dismiss" aria-label="Close">${close}</button></header><div id="dialog-body"></div></dialog>
     <div id="notice" role="status" aria-live="polite"></div>`;

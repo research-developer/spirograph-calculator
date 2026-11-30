@@ -1,0 +1,76 @@
+#open-clock {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 5px 9px;
+  color: var(--focus);
+  font: 500 13px Geist, sans-serif;
+}
+.tooth-clock {
+  --clock-plate: #b3bcff;
+  --clock-gear: #ffc968;
+}
+[data-theme="light"] .tooth-clock {
+  --clock-plate: #475ca8;
+  --clock-gear: #885708;
+}
+.tooth-clock canvas {
+  display: block;
+  width: min(100%, 235px, 32svh);
+  height: auto;
+  margin: 5px auto 14px;
+}
+.hand-readings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-block: 1px solid var(--line);
+  padding: 10px 0;
+  margin-bottom: 16px;
+}
+.hand-readings span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.hand-readings b, #clock-tooth {
+  display: block;
+  margin-top: 4px;
+  color: var(--text);
+  font: 500 15px var(--mono);
+}
+.hand-readings i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--clock-plate);
+}
+.hand-readings span + span i { background: var(--clock-gear); }
+.tooth-clock label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+}
+.tooth-clock input[type="range"] { margin: 14px 0 17px; }
+.clock-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+.clock-steps button {
+  color: var(--focus);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  min-height: 35px;
+  padding: 5px 9px;
+  font-size: 13px;
+}
+.tooth-clock .primary { width: 100%; margin: 0; }
+.factor-rows { margin: 12px 0; }
+.factor-rows > div {
+  padding: 8px 0;
+  border-top: 1px solid var(--soft);
+}
+.factor-rows dt { font-size: 13px; color: var(--muted); }
+.factor-rows dd { margin: 4px 0; font: 14px/1.7 var(--mono); }
+.factor-rows mark { color: var(--text); background: var(--button); border-radius: 3px; padding: 3px 4px; }
+@media (max-width: 760px) {
+  #open-clock { font-size: 12px; padding: 4px 7px; margin-left: 5px; }
+}

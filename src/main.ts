@@ -1,6 +1,7 @@
 import "./styles.css";
 import { el, mount, measurements } from "./ui";
 import { counts } from "./math";
+import { clockBody, factorView, inspectClock } from "./clock";
 import {
   inks,
   gears,
@@ -420,6 +421,19 @@ button("settings").onclick = () => {
     check.onchange = () => apply({ [key]: check.checked });
   }
 };
+button("open-clock").onclick = () => {
+  cancelDrag();
+  stop();
+  renderControls();
+  syncUrl();
+  showDialog("Tooth clock", clockBody);
+  inspectClock(el("dialog-body"), drawing.settings, drawing.k, (tooth) => {
+    advance(tooth);
+    renderControls();
+    syncUrl();
+    dialog.close();
+  });
+};
 for (const [id, label, desc] of measurements)
   button("metric-" + id).onclick = () => {
     const s = drawing.settings;
@@ -431,7 +445,8 @@ for (const [id, label, desc] of measurements)
     }[id];
     showDialog(
       label,
-      "<p>" + desc + '</p><p class="formula">' + detail + "</p>",
+      "<p>" + desc + '</p><p class="formula">' + detail + "</p>" +
+        (id === "factor" ? factorView(s) : ""),
     );
   };
 button("share").onclick = async () => {
@@ -452,6 +467,7 @@ button("share").onclick = async () => {
   }
 };
 window.addEventListener("hashchange", () => {
+  if (dialog.open) dialog.close();
   cancelDrag();
   stop();
   drawing = decode(location.hash);
