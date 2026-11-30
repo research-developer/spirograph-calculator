@@ -42,7 +42,8 @@ test("every pair through 150 and every catalog pair agree with independent divis
       throw Error("Incorrect harmonics");
     const a = pose(s, 0),
       b = pose(s, c.total);
-    if (Math.hypot(a.x - b.x, a.y - b.y) > 1e-9) throw Error("Curve is open");
+    if (!Object.is(a.x, b.x) || !Object.is(a.y, b.y))
+      throw Error("Unequal closing coordinates at " + R + "/" + r);
     // A matching center can only occur at integral multiples of R.
     for (let k = R; k < c.total; k += R)
       if ((k * (R - r)) % (R * r) === 0) throw Error("Early closure");
@@ -51,35 +52,41 @@ test("every pair through 150 and every catalog pair agree with independent divis
   for (const R of plates) for (const r of gears) if (r < R) check(R, r);
 });
 test.each(fixtures)(
-  "sampled rotational symmetry and no early whole-tooth pose closure %i/%i",
-  (R, r, g, n, _t, L) => {
-    const s = { ...defaults, plate: R, gear: r },
-      a = pose(s, 0);
-    for (let k = 1; k < L; k++) {
+  "rolling r teeth generates the rotations, with no early pose closure, for %i/%i",
+  (plate, gear, _g, _n, _t, period) => {
+    const s = { ...defaults, plate, gear };
+    const first = pose(s, 0);
+    const generator = (TAU * gear) / plate;
+    const cos = Math.cos(generator),
+      sin = Math.sin(generator);
+    for (let k = 0; k < period; k++) {
       const p = pose(s, k);
       if (
-        Math.hypot(a.cx - p.cx, a.cy - p.cy) < 1e-10 &&
+        k > 0 &&
+        Math.hypot(first.cx - p.cx, first.cy - p.cy) < 1e-10 &&
         Math.abs(Math.sin(p.turn / 2)) < 1e-10
       )
         throw Error("Early closure");
+      const next = pose(s, k + gear);
+      const error = Math.hypot(
+        next.x - (p.x * cos - p.y * sin),
+        next.y - (p.x * sin + p.y * cos),
+      );
+      if (error > 1e-12) throw Error("Incorrect generator at tooth " + k);
     }
-    // Rotating by 1/n maps each whole-tooth sample to another whole-tooth sample.
-    const rotate = TAU / n,
-      key = (x: number, y: number) =>
-        Math.round(x * 1e6) + "," + Math.round(y * 1e6);
-    const pts = Array.from({ length: L }, (_, k) => pose(s, k)),
-      seen = new Set(pts.map((p) => key(p.x, p.y)));
-    for (const p of pts)
-      expect(
-        seen.has(
-          key(
-            p.x * Math.cos(rotate) - p.y * Math.sin(rotate),
-            p.y * Math.cos(rotate) + p.x * Math.sin(rotate),
-          ),
-        ),
-      ).toBe(true);
   },
 );
+test("whole and fractional teeth have the same pose on distant trips", () => {
+  const s = { ...defaults, plate: 100, gear: 37 };
+  const period = counts(s.plate, s.gear).total;
+  for (const k of [
+    Number.MAX_SAFE_INTEGER,
+    -Number.MAX_SAFE_INTEGER,
+    2 ** 42 + 0.25,
+  ]) {
+    expect(pose(s, k)).toEqual(pose(s, k % period));
+  }
+});
 test("reduced rates and adaptive sampling", () => {
   expect(fraction(6n, -9n)).toEqual({ num: -2n, den: 3n });
   expect(gcd(0n, 0n)).toBe(0n);
