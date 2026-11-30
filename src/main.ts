@@ -475,6 +475,7 @@ button("share").onclick = async () => {
   }
 };
 window.addEventListener("hashchange", () => {
+  if (dialog.open) dialog.close();
   cancelDrag();
   stop();
   drawing = decode(location.hash);
