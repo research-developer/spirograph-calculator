@@ -9,6 +9,7 @@ export function dragController(
     plate: () => number;
     tooth: () => number;
     step: (k: number) => void;
+    render: () => void;
     begin: () => void;
     finish: () => void;
   },
@@ -24,14 +25,38 @@ export function dragController(
       y = e.clientY - box.top - v.y;
     return { angle: Math.atan2(y, x), distance: Math.hypot(x, y) };
   };
-  function tick() {
+  function render() {
     frame = 0;
-    const now = source.tooth(),
-      next = Math.round(target);
-    if (now !== next) {
-      source.step(now + Math.sign(next - now));
-      frame = requestAnimationFrame(tick);
+    source.render();
+  }
+  function track(e: PointerEvent) {
+    const p = relative(e);
+    if (p.distance < 12) {
+      previous = null;
+      return;
     }
+    if (previous !== null) {
+      let delta = p.angle - previous;
+      if (delta > Math.PI) delta -= TAU;
+      if (delta <= -Math.PI) delta += TAU;
+      target += (delta * source.plate()) / TAU;
+      // Shared URLs accept any safe integer, including either numeric limit.
+      target = Math.max(
+        Number.MIN_SAFE_INTEGER,
+        Math.min(Number.MAX_SAFE_INTEGER, target),
+      );
+      const next = Math.round(target);
+      let tooth = source.tooth();
+      if (tooth !== next) {
+        const direction = Math.sign(next - tooth);
+        while (tooth !== next) {
+          tooth += direction;
+          source.step(tooth);
+        }
+        if (!frame) frame = requestAnimationFrame(render);
+      }
+    }
+    previous = p.angle;
   }
   canvas.addEventListener("pointerdown", (e) => {
     if (pointer !== null || !source.active() || e.button !== 0) return;
@@ -48,35 +73,30 @@ export function dragController(
   });
   canvas.addEventListener("pointermove", (e) => {
     if (pointer !== e.pointerId) return;
-    const p = relative(e);
-    if (p.distance < 12) {
-      previous = null;
-      target = source.tooth();
-      return;
-    }
-    if (previous !== null) {
-      let delta = p.angle - previous;
-      if (delta > Math.PI) delta -= TAU;
-      if (delta <= -Math.PI) delta += TAU;
-      target += (delta * source.plate()) / TAU;
-    }
-    previous = p.angle;
-    if (!frame) frame = requestAnimationFrame(tick);
+    // Preserve reversals and dead-zone crossings reported between two paints.
+    const samples = e.getCoalescedEvents?.() ?? [];
+    for (const sample of samples) track(sample);
+    track(e);
   });
   function stop() {
     if (pointer === null) return;
     const id = pointer;
     pointer = null;
     previous = null;
-    cancelAnimationFrame(frame);
-    frame = 0;
+    if (frame) {
+      cancelAnimationFrame(frame);
+      render();
+    }
     if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
     canvas.dataset.dragging = "false";
     source.finish();
   }
   for (const event of ["pointerup", "pointercancel", "lostpointercapture"])
     canvas.addEventListener(event, (e) => {
-      if ((e as PointerEvent).pointerId === pointer) stop();
+      const sample = e as PointerEvent;
+      if (sample.pointerId !== pointer) return;
+      if (event === "pointerup") track(sample);
+      stop();
     });
   canvas.addEventListener("keydown", (e) => {
     if (!["ArrowRight", "ArrowUp", "ArrowLeft", "ArrowDown"].includes(e.key))
@@ -84,9 +104,10 @@ export function dragController(
     e.preventDefault();
     stop();
     source.begin();
-    source.step(
-      source.tooth() + (["ArrowRight", "ArrowUp"].includes(e.key) ? 1 : -1),
-    );
+    const step = ["ArrowRight", "ArrowUp"].includes(e.key) ? 1 : -1;
+    const next = source.tooth() + step;
+    if (Number.isSafeInteger(next)) source.step(next);
+    source.render();
     source.finish();
   });
   return stop;

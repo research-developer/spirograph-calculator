@@ -108,6 +108,7 @@ function section(
   data: Float64Array,
   from: number,
   to: number,
+  toothSteps: boolean,
 ) {
   if (from >= to) return;
   const n = data.length / 2 - 1,
@@ -115,9 +116,18 @@ function section(
     end = pose(s, to);
   c.beginPath();
   c.moveTo(start.x, start.y);
-  const last = Math.ceil((to * n) / period);
-  for (let j = Math.floor((from * n) / period) + 1; j < last; j++)
-    c.lineTo(data[2 * j], data[2 * j + 1]);
+  if (toothSteps && n < period) {
+    // A large coprime pair can have fewer cached vertices than teeth. Draw its
+    // live stroke through each crossed tooth without enlarging the sample cache.
+    for (let tooth = Math.floor(from) + 1; tooth < to; tooth++) {
+      const p = pose(s, tooth);
+      c.lineTo(p.x, p.y);
+    }
+  } else {
+    const last = Math.ceil((to * n) / period);
+    for (let j = Math.floor((from * n) / period) + 1; j < last; j++)
+      c.lineTo(data[2 * j], data[2 * j + 1]);
+  }
   c.lineTo(end.x, end.y);
   c.stroke();
 }
@@ -130,6 +140,7 @@ export function trace(
   lo: number,
   hi: number,
   light: boolean,
+  toothSteps = false,
 ) {
   if (hi <= lo) return;
   plottingSpace(c, v);
@@ -137,13 +148,13 @@ export function trace(
   c.lineCap = c.lineJoin = "round";
   c.strokeStyle = inks[s.ink][light ? 2 : 1];
   if (hi - lo >= period) {
-    section(c, s, period, data, 0, period);
+    section(c, s, period, data, 0, period, false);
     return;
   }
   const start = ((lo % period) + period) % period,
     end = start + hi - lo;
-  section(c, s, period, data, start, Math.min(end, period));
-  if (end > period) section(c, s, period, data, 0, end - period);
+  section(c, s, period, data, start, Math.min(end, period), toothSteps);
+  if (end > period) section(c, s, period, data, 0, end - period, toothSteps);
 }
 export function gear(
   c: CanvasRenderingContext2D,
