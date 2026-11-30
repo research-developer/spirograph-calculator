@@ -9,6 +9,7 @@ A browser-based geared drawing instrument. Choose an internal plate and moving g
 - Draw supports pause, resume, six speeds and Instant. Changing the geometry starts an empty active trace. New layer preserves the old geometry and advances the ink color. Clear removes all ink.
 - In Drag mode, start anywhere inside the ring or within 32 CSS pixels of its edge. Reverse to erase, or enable **Keep ink when reversing**. With the canvas focused, arrow keys move one tooth.
 - Select any measurement for its plain-language definition and calculation. Settings includes light mode and optional dozenal display. Share captures the current tooth, all layers, and settings in the URL fragment. A copied link reopens paused at the captured position.
+- **Settings → Export drawing** downloads SVG or 1,024 × 1,024 PNG. Both contain the current and archived ink on a transparent square, in the active theme’s colors.
 - There are no accounts, analytics, cookies or application API requests. The production page fetches its static assets from its own origin.
 
 ## Inspecting a drawing

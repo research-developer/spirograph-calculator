@@ -28,11 +28,12 @@ export function clear(context: CanvasRenderingContext2D) {
   context.resetTransform();
   context.clearRect(0, 0, context.canvas.width, context.canvas.height);
 }
+export const plotRotationDegrees = -45;
 function plottingSpace(c: CanvasRenderingContext2D, v: View) {
   c.setTransform(v.dpr, 0, 0, v.dpr, 0, 0);
   c.translate(v.x, v.y);
   c.scale(v.radius, v.radius);
-  c.rotate(-Math.PI / 4);
+  c.rotate((plotRotationDegrees * Math.PI) / 180);
 }
 function teeth(
   c: CanvasRenderingContext2D,
@@ -101,8 +102,9 @@ export function plate(
   c.strokeStyle = light ? "#8494aa" : "#52637d";
   c.stroke();
 }
+type StrokeTarget = Pick<CanvasRenderingContext2D, "beginPath" | "moveTo" | "lineTo" | "stroke">;
 function section(
-  c: CanvasRenderingContext2D,
+  c: StrokeTarget,
   s: Setup,
   period: number,
   data: Float64Array,
@@ -131,6 +133,9 @@ function section(
   c.lineTo(end.x, end.y);
   c.stroke();
 }
+export function traceWidth(radius: number) {
+  return Math.max(1.7, Math.min(2.8, radius * 0.0064)) / radius;
+}
 export function trace(
   c: CanvasRenderingContext2D,
   v: View,
@@ -144,9 +149,20 @@ export function trace(
 ) {
   if (hi <= lo) return;
   plottingSpace(c, v);
-  c.lineWidth = Math.max(1.7, Math.min(2.8, v.radius * 0.0064)) / v.radius;
+  c.lineWidth = traceWidth(v.radius);
   c.lineCap = c.lineJoin = "round";
   c.strokeStyle = inks[s.ink][light ? 2 : 1];
+  strokeTrace(c, s, period, data, lo, hi);
+}
+export function strokeTrace(
+  c: StrokeTarget,
+  s: Setup,
+  period: number,
+  data: Float64Array,
+  lo: number,
+  hi: number,
+) {
+  if (hi <= lo) return;
   if (hi - lo >= period) {
     section(c, s, period, data, 0, period, false);
     return;
