@@ -797,3 +797,10 @@ html[data-base="dozenal"] .numbers select {
     padding-left: clamp(8px, 1.5vw, 24px);
   }
 }
+.explorer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  color: var(--focus);
+  margin-top: 1em;
+}

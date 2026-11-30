@@ -420,8 +420,12 @@ button("layer").onclick = () => {
 button("settings").onclick = () => {
   showDialog(
     "Settings",
-    '<label class="setting">Light theme<input id="light" type="checkbox"></label><label class="setting">Dozenal readouts<input id="dozenal" type="checkbox"></label><label class="setting">Keep ink when reversing<input id="keep" type="checkbox"></label>',
+    '<label class="setting">Light theme<input id="light" type="checkbox"></label><label class="setting">Dozenal readouts<input id="dozenal" type="checkbox"></label><label class="setting">Keep ink when reversing<input id="keep" type="checkbox"></label><a class="explorer-link" id="prime-link" href="/primes/">Prime explorer <span aria-hidden="true">↗</span></a>',
   );
+  const primeLink = el<HTMLAnchorElement>("prime-link");
+  const captureDrawing = () => { primeLink.hash = encode(drawing); };
+  captureDrawing();
+  primeLink.onclick = captureDrawing;
   for (const key of ["light", "dozenal", "keep"] as const) {
     const check = el<HTMLInputElement>(key);
     check.checked = drawing.settings[key];
