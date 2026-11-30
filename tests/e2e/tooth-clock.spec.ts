@@ -29,6 +29,7 @@ test("clock wraps at closure and negative positions, shared factors match multip
   await page.locator("#metric-factor").click();
   await expect(page.locator(".factor-rows mark")).toHaveText(["2 × 2 × 3", "2 × 2 × 3"]);
   await page.goto("/#plate100-gear37-base12");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await page.locator("#metric-factor").click();
   await expect(page.getByRole("dialog")).toContainText("share no prime factors");
 });
