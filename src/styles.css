@@ -797,3 +797,19 @@ html[data-base="dozenal"] .numbers select {
     padding-left: clamp(8px, 1.5vw, 24px);
   }
 }
+
+.study-links {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+}
+.study-links #gear-study, .study-links a {
+  flex: 1;
+  padding: 10px 4px;
+  text-align: center;
+  color: var(--focus);
+  font: 500 14px Geist, sans-serif;
+}
+.study-links a { text-decoration: none; }
+.study-links a:hover { text-decoration: underline; }
+.study-links a:focus-visible { outline: 2px solid var(--focus); }

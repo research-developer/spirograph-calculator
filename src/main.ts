@@ -53,6 +53,7 @@ function syncUrl() {
   editingUrl = 0;
   const hash = encode(drawing),
     url = location.pathname + location.search + (hash ? "#" + hash : "");
+  el<HTMLAnchorElement>("prime-link").hash = hash;
   if (location.pathname + location.search + location.hash !== url)
     history.replaceState(null, "", url);
 }
@@ -480,6 +481,11 @@ window.addEventListener("hashchange", () => {
   drawing = decode(location.hash);
   apply({});
 });
+const primeLink = el<HTMLAnchorElement>("prime-link");
+primeLink.hash = encode(drawing);
+for (const event of ["click", "pointerdown", "contextmenu", "focus"]) {
+  primeLink.addEventListener(event, syncUrl);
+}
 window.addEventListener("pagehide", syncUrl);
 renderControls();
 measure();
