@@ -5,9 +5,13 @@ export const maxSegments = 20_000;
 // so closure and repeated trips have exactly the same floating-point inputs.
 export function pose(s: Pick<Setup, "plate" | "gear" | "hole">, k: number) {
   const { plate, gear, hole } = s;
-  const orbit = TAU * ((k % plate) / plate);
-  const turn =
-    -TAU * (((k * (plate - gear)) % (plate * gear)) / (plate * gear));
+  const whole = Math.trunc(k),
+    partial = k - whole,
+    product = plate * gear,
+    difference = plate - gear;
+  const orbit = TAU * (((whole % plate) + partial) / plate);
+  const phase = ((whole % product) * difference) % product;
+  const turn = -TAU * (((phase + partial * difference) % product) / product);
   const radius = gear / plate,
     arm = 1 - radius;
   const cx = arm * Math.cos(orbit),

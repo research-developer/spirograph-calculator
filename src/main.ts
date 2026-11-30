@@ -72,10 +72,14 @@ function activeTrace(rebuild = false) {
   const { lo, hi, settings: s } = drawing,
     c = context(buffer),
     total = exact.total;
-  const segmentTotal = points.length / 2 - 1;
+  const subdivisions = points.length / 2 - 1;
   // Commit only whole sampling intervals to the persistent ink. Between two
   // samples, the live pen tip is drawn on the temporary mechanism canvas.
   const full = hi - lo >= total;
+  const toothSteps = !full && s.mode === "drag";
+  const segmentTotal = toothSteps
+    ? Math.max(subdivisions, total)
+    : subdivisions;
   const low = full
     ? 0
     : (Math.ceil((lo * segmentTotal) / total) * total) / segmentTotal;
@@ -89,12 +93,12 @@ function activeTrace(rebuild = false) {
     (full && (drawnLow !== 0 || drawnHigh !== total))
   ) {
     clear(c);
-    trace(c, view, s, total, points, low, high, s.light);
+    trace(c, view, s, total, points, low, high, s.light, toothSteps);
   } else {
     if (low < drawnLow)
-      trace(c, view, s, total, points, low, drawnLow, s.light);
+      trace(c, view, s, total, points, low, drawnLow, s.light, toothSteps);
     if (high > drawnHigh)
-      trace(c, view, s, total, points, drawnHigh, high, s.light);
+      trace(c, view, s, total, points, drawnHigh, high, s.light, toothSteps);
   }
   drawnLow = low;
   drawnHigh = high;
@@ -248,11 +252,14 @@ function renderControls() {
       ? "Resume"
       : "Draw";
 }
-function advance(n: number) {
-  move(drawing, n);
+function renderProgress() {
   activeTrace();
   paint();
   delayedUrl();
+}
+function advance(n: number) {
+  move(drawing, n);
+  renderProgress();
 }
 function stop() {
   clock.stop();
@@ -268,7 +275,8 @@ const cancelDrag = dragController(canvas, {
   view: () => view,
   plate: () => drawing.settings.plate,
   tooth: () => drawing.k,
-  step: advance,
+  step: (k) => move(drawing, k),
+  render: renderProgress,
   begin: () => {
     stop();
     renderControls();
