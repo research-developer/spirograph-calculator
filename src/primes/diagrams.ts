@@ -51,7 +51,7 @@ function dot(ctx: CanvasRenderingContext2D, pt: Point, radius: number, color: st
 
 export function drawDirection(
   canvas: HTMLCanvasElement, gear: PrimeGear, value: Reading | null,
-  showMirrors: boolean, showSubgroups: boolean,
+  showMirrors: boolean, showSubgroups: boolean, showClass: boolean,
 ) {
   const { ctx, ink, muted, line, soft, brass, copper, text, plot } = surface(canvas);
   const teeth = gear.teeth, m = teeth / 6;
@@ -76,6 +76,22 @@ export function drawDirection(
     ctx.fillText(String(j), label.x, label.y);
   }
   if (value) {
+    if (showClass) {
+      const innerTeeth = teeth / 3;
+      const group = [0, 1, 2, 3].map(n => radial(value.k + n * innerTeeth, teeth, 88));
+      ctx.setLineDash([4, 4]);
+      stroke(ctx, group, ink, 1.5);
+      ctx.setLineDash([]);
+      for (const pt of group.slice(0, 3)) dot(ctx, pt, 3, ink);
+    }
+    if (value.k > 0) {
+      const end = TAU * value.j / teeth - Math.PI / 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 101, end - TAU * value.k / teeth, end);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
     const tick = radial(value.j, teeth, 106);
     stroke(ctx, [{ x: 0, y: 0 }, tick], ink, 2);
     dot(ctx, tick, 5, ink);

@@ -2,7 +2,6 @@ import { test, expect } from "@playwright/test";
 
 test("follow a prime orbit and return to the captured drawing", async ({ page }) => {
   await page.goto("/#plate105-gear30-drag-at7");
-  await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("link", { name: "Prime explorer" }).click();
   await expect(page.getByRole("heading", { name: "Prime explorer" })).toBeVisible();
   await expect(page.locator("#prime-lobes")).toHaveText("3");

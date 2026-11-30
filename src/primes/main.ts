@@ -6,7 +6,10 @@ import { drawDirection, drawFigure } from "./diagrams";
 import { gears, primes, lines, lineNames, orbitTooth, reading } from "./readings";
 
 const settings = decode(location.hash).settings;
-if (settings.light) document.documentElement.dataset.theme = "light";
+if (settings.light) {
+  document.documentElement.dataset.theme = "light";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#f0f3f8");
+}
 const format = (n: number) => formatCount(n, settings.dozenal);
 el("app").innerHTML = `
   <main class="explorer">
@@ -22,12 +25,13 @@ el("app").innerHTML = `
       <fieldset><legend>Direction ring</legend>
         <label><input type="checkbox" id="mirrors" checked> Mirror teeth</label>
         <label><input type="checkbox" id="subgroups" checked> Subgroup outlines</label>
+        <label><input type="checkbox" id="classes"> Highlight matching directions</label>
         <ul class="ex-key"><li><i class="brass"></i>Family b · triangle</li><li><i class="copper"></i>Family a · alternating mirror teeth</li></ul>
       </fieldset>
       <details class="ex-guide"><summary>Reading the rings</summary>
         <p>The sample contains all 80 primes of the form 3n + 1 up to 1,000. Each determines a direction in a hexagonal lattice.</p>
-        <p>The outer ring has one tick per direction modulo q. Its hexagon joins the six mirror directions. Its triangle joins the three family b directions.</p>
-        <p>The inner ring groups three directions into one tooth. Its gear advances k teeth per tip. The highlighted arc shows the next step.</p>
+        <p>The outer ring has one tick per direction modulo q. Its hexagon joins the six mirror directions. Its triangle joins the three family b directions. The mint arc counts from the preceding family b tooth to the prime.</p>
+        <p>The inner ring groups three directions into one tooth. Highlight matching directions to see those three outer teeth connected by a dashed triangle. Its gear advances k teeth per tip. The highlighted arc shows the next step.</p>
       </details>
     </aside>
     <section class="ex-instrument" aria-label="Gear readings">
@@ -61,6 +65,7 @@ el("app").innerHTML = `
 el<HTMLAnchorElement>("return").hash = location.hash;
 const selectP = el<HTMLSelectElement>("prime"), selectQ = el<HTMLSelectElement>("prime-gear");
 const mirrors = el<HTMLInputElement>("mirrors"), subgroups = el<HTMLInputElement>("subgroups");
+const classes = el<HTMLInputElement>("classes");
 const direction = el<HTMLCanvasElement>("outer"), figure = el<HTMLCanvasElement>("figure");
 const previous = el<HTMLButtonElement>("previous"), next = el<HTMLButtonElement>("next");
 const params = new URLSearchParams(location.search);
@@ -84,7 +89,7 @@ function update() {
   text("prime-total", r ? format(r.total) : "—");
   text("outer-count", format(gear.teeth) + " teeth");
   text("inner-count", format(ring) + " teeth");
-  text("generator", `Generator (u, v) = (${prime.u}, ${prime.v}). Smallest line ${lineNames[rowIndex]} = ${row}, family ${rowIndex < 3 ? "b" : "a"}. V = ${prime.V} and T = ${prime.T}.`);
+  text("generator", `Generator (u, v) = (${prime.u}, ${prime.v}). Its norm is ${prime.u}² − ${prime.u} × ${prime.v} + ${prime.v}² = ${prime.p}. Smallest line ${lineNames[rowIndex]} = ${row}, family ${rowIndex < 3 ? "b" : "a"}. V = ${prime.V} and T = ${prime.T}.`);
   const rows = values.flatMap((value, i) => {
     const label = document.createElement("dt"), number = document.createElement("dd");
     label.textContent = lineNames[i]; number.textContent = String(value);
@@ -109,7 +114,7 @@ function update() {
     text("cursor", "No tip to advance");
   }
   previous.disabled = next.disabled = !r || r.k === 0;
-  drawDirection(direction, gear, r, mirrors.checked, subgroups.checked);
+  drawDirection(direction, gear, r, mirrors.checked, subgroups.checked, classes.checked);
   drawFigure(figure, gear, r, step);
 }
 function syncSelection() {
@@ -120,7 +125,7 @@ function syncSelection() {
   history.replaceState(null, "", url);
 }
 for (const select of [selectP, selectQ]) select.onchange = () => { step = 0; update(); syncSelection(); };
-mirrors.onchange = subgroups.onchange = update;
+mirrors.onchange = subgroups.onchange = classes.onchange = update;
 function advance(delta: number) {
   const r = reading(primes[selectP.selectedIndex], selectQ.selectedIndex);
   if (!r || !r.k) return;

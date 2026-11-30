@@ -66,7 +66,7 @@ export function mount() {
       <section class="mode-line"><button id="auto" type="button">Auto</button><button id="mode" role="switch" aria-label="Drag mode" aria-checked="false"><i></i></button><button type="button" id="drag">Drag</button></section>
       <section class="speed">${stepper("speed", "Speed")}</section>
       <div class="actions"><button class="primary" id="draw">Draw</button><div class="secondary"><button id="layer">New layer</button><span></span><button id="clear">Clear</button></div></div>
-      <button type="button" id="gear-study" aria-haspopup="dialog">Gear study</button>
+      <nav class="study-links" aria-label="Explore patterns"><button type="button" id="gear-study" aria-haspopup="dialog">Gear study</button><a id="prime-link" href="/primes/">Prime explorer</a></nav>
     </aside>
     <section class="plot-area" aria-label="Drawing workspace"><div class="plot" id="plot"><canvas id="grid" aria-hidden="true"></canvas><canvas id="archive" aria-hidden="true"></canvas><canvas id="mechanism" tabindex="0" aria-label="Spirograph drawing. In drag mode, move around the plate. Arrow keys step one tooth.">A geared drawing canvas. Focus here and press the arrow keys to roll one tooth.</canvas></div></section>
     <footer class="progress"><span id="progress-text"></span><progress id="progress" aria-label="Pattern progress"></progress><button type="button" id="open-clock">Tooth clock</button></footer>
